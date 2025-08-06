@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cotizaciones Digitales - v2.2 Final</title>
+    <style>
+        :root {
+            --color-primary: #2563eb;
+            --color-secondary: #64748b;
+            --color-success: #10b981;
+            --color-danger: #ef4444;
+            --color-warning: #f59e0b;
+            --color-light: #f8fafc;
+            --color-dark: #0f172a;
+            --color-border: #e2e8f0;
+            --color-info: #0ea5e9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--color-light);
+            color: var(--color-dark);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            min-height: 100vh;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--color-primary), #1d4ed8);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .app-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-tab {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: var(--color-light);
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .card-header h3 {
+            color: var(--color-dark);
+            font-size: 1.3rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .btn {
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--color-success);
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--color-danger);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-warning {
+            background: var(--color-warning);
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
+        .btn-info {
+            background: var(--color-info);
+        }
+
+        .btn-info:hover {
+            background: #0284c7;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-lg {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        th {
+            background: var(--color-light);
+            font-weight: 600;
+            color: var(--color-dark);
+            position: sticky;
+            top: 0;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.7rem;
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .metric-value {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--color-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: var(--color-secondary);
+            font-size: 0.9rem;
+        }
+
+        .cotizacion-item {
+            background: var(--color-light);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .cotizacion-total {
+            background: var(--color-primary);
+            color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .cotizacion-total h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .margen-toggle {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .radio-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .timeline {
+            background: var(--color-info);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .utilidades-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .utilidad-card {
+            background: var(--color-light);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--color-success);
+        }
+
+        .utilidad-card.negative {
+            border-left-color: var(--color-danger);
+        }
+
+        .utilidad-card.warning {
+            border-left-color: var(--color-warning);
+        }
+
+        .utilidad-card h4 {
+            margin-bottom: 0.5rem;
+            color: var(--color-dark);
+        }
+
+        .utilidad-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--color-success);
+        }
+
+        .utilidad-value.negative {
+            color: var(--color-danger);
+        }
+
+        .utilidad-value.warning {
+            color: var(--color-warning);
+        }
+
+        .service-roles {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+        }
+
+        .role-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            margin: 0.3rem 0;
+            background: white;
+            border-radius: 4px;
+            border-left: 3px solid var(--color-primary);
+        }
+
+        .role-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .seniority-badge {
+            background: var(--color-secondary);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .seniority-badge.junior {
+            background: var(--color-info);
+        }
+
+        .seniority-badge.mid {
+            background: var(--color-warning);
+        }
+
+        .seniority-badge.senior {
+            background: var(--color-success);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .btn-secondary {
+            background: var(--color-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            background: var(--color-primary);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid var(--color-info);
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid var(--color-success);
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid var(--color-warning);
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid var(--color-danger);
+        }
+
+        .calculation-flow {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            margin: 2rem 0;
+        }
+
+        .calculation-section {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .calculation-section:last-child {
+            border-bottom: none;
+        }
+
+        .calculation-section.addition {
+            background: #f0f9ff;
+            border-left: 4px solid var(--color-success);
+        }
+
+        .calculation-section.analysis {
+            background: #fefce8;
+            border-left: 4px solid var(--color-warning);
+        }
+
+        .calculation-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .calculation-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            margin-top: 0.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--color-border);
+        }
+
+        .calculation-item.subtotal {
+            background: var(--color-light);
+            padding: 1rem;
+            border-radius: 6px;
+            margin: 0.5rem 0;
+        }
+
+        .calculation-item.highlight {
+            background: #e0f2fe;
+            padding: 0.8rem;
+            border-radius: 6px;
+            margin: 0.3rem 0;
+            border: 2px solid var(--color-info);
+        }
+
+        .step-number {
+            background: var(--color-primary);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .config-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .config-item:last-child {
+            border-bottom: none;
+        }
+
+        .config-section {
+            background: var(--color-light);
+            padding: 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .form-row, .form-row-2, .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .utilidades-breakdown {
+                grid-template-columns: 1fr;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .loading {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="container">
+                <h1>💼 Sistema de Cotizaciones Digitales v2.2 Final</h1>
+                <nav class="nav-tabs">
+                    <button class="nav-tab active" data-tab="dashboard">
+                        🏠 Dashboard
+                    </button>
+                    <button class="nav-tab" data-tab="costos">
+                        💰 Costos Operativos
+                    </button>
+                    <button class="nav-tab" data-tab="servicios">
+                        🛠️ Servicios
+                    </button>
+                    <button class="nav-tab" data-tab="cotizaciones">
+                        📋 Nueva Cotización
+                    </button>
+                    <button class="nav-tab" data-tab="historial">
+                        📈 Historial
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <div class="tab-content active" id="dashboard">
+                <div class="container">
+                    <h2>Panel de Control</h2>
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="metric">
+                                    <span class="metric-value" id="total-cotizaciones">0</span>
+                                    <span class="metric-label">Cotizaciones Generadas</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="metric">
+                                    <span class="metric-value" id="valor-total">$0</span>
+                                    <span class="metric-label">Valor Total Cotizado</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="metric">
+                                    <span class="metric-value" id="total-servicios">0</span>
+                                    <span class="metric-label">Servicios Configurados</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="metric">
+                                    <span class="metric-value" id="total-roles">0</span>
+                                    <span class="metric-label">Roles Definidos</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Costos Operativos Tab -->
+            <div class="tab-content" id="costos">
+                <div class="container">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Costos Operativos (Pesos Colombianos)</h3>
+                            <div>
+                                <button id="agregar-rol" class="btn">
+                                    ➕ Agregar Rol
+                                </button>
+                                <button id="guardar-costos" class="btn btn-success">
+                                    💾 Guardar Cambios
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <strong>💡 Información:</strong> Las tarifas están en pesos colombianos por hora. 
+                                Tipo de cambio aproximado: 1 USD = $4,400 COP
+                            </div>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Proveedor</th>
+                                            <th>Rol/Posición</th>
+                                            <th>Tarifa/Hora (COP)</th>
+                                            <th>Nivel</th>
+                                            <th>Categoría</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="costos-tbody">
+                                        <!-- Contenido dinámico -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Servicios Tab -->
+            <div class="tab-content" id="servicios">
+                <div class="container">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Servicios Digitales</h3>
+                            <div>
+                                <button id="agregar-servicio" class="btn">
+                                    ➕ Nuevo Servicio
+                                </button>
+                                <button id="guardar-servicios" class="btn btn-success">
+                                    💾 Guardar Cambios
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="servicios-lista">
+                                <!-- Contenido dinámico -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal para agregar/editar servicio -->
+                    <div id="modal-servicio" class="modal" style="display: none;">
+                        <div class="modal-content">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 id="modal-titulo">Nuevo Servicio</h3>
+                                    <button id="cerrar-modal" class="btn btn-danger btn-sm">✖️</button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-group">
+                                        <label class="form-label">Nombre del Servicio</label>
+                                        <input type="text" id="servicio-nombre" class="form-input" placeholder="Ej: Desarrollo de E-Commerce">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Descripción</label>
+                                        <textarea id="servicio-descripcion" class="form-textarea" rows="3" placeholder="Descripción detallada del servicio..."></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Tiempo de Ejecución</label>
+                                        <select id="servicio-tiempo" class="form-select">
+                                            <option value="1">1 mes</option>
+                                            <option value="2">2 meses</option>
+                                            <option value="3">3 meses</option>
+                                            <option value="4">4 meses</option>
+                                            <option value="5">5 meses</option>
+                                            <option value="6">6 meses</option>
+                                            <option value="9">9 meses</option>
+                                            <option value="12">12 meses</option>
+                                            <option value="18">18 meses</option>
+                                            <option value="24">24 meses</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Roles Involucrados</label>
+                                        <div id="roles-servicio">
+                                            <!-- Contenido dinámico -->
+                                        </div>
+                                        <button type="button" id="agregar-rol-servicio" class="btn btn-sm">
+                                            ➕ Agregar Rol
+                                        </button>
+                                    </div>
+                                    <div id="resumen-horas" class="alert alert-info" style="display: none;">
+                                        <!-- Resumen de horas por mes -->
+                                    </div>
+                                    <div style="text-align: right; margin-top: 1rem;">
+                                        <button id="cancelar-servicio" class="btn btn-secondary">Cancelar</button>
+                                        <button id="guardar-servicio" class="btn btn-success">Guardar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cotizaciones Tab -->
+            <div class="tab-content" id="cotizaciones">
+                <div class="container">
+                    <!-- Información del cliente -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Información del Cliente y Proyecto</h3>
+                            <div>
+                                <button id="limpiar-cotizacion" class="btn btn-warning">
+                                    🧹 Limpiar Todo
+                                </button>
+                                <button id="guardar-cotizacion" class="btn btn-success">
+                                    💾 Guardar Cotización
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Cliente</label>
+                                    <input type="text" id="cliente-nombre" class="form-input" placeholder="Nombre del cliente">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Proyecto</label>
+                                    <input type="text" id="proyecto-nombre" class="form-input" placeholder="Nombre del proyecto">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Fecha</label>
+                                    <input type="date" id="cotizacion-fecha" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Vigencia (días)</label>
+                                    <input type="number" id="cotizacion-vigencia" class="form-input" value="30">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Servicios -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Servicios Seleccionados</h3>
+                            <button id="agregar-servicio-cotizacion" class="btn">
+                                ➕ Agregar Servicio
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="servicios-cotizacion">
+                                <!-- Contenido dinámico -->
+                            </div>
+                            
+                            <div id="timeline-proyecto" class="timeline" style="display: none;">
+                                <h4>📅 Timeline del Proyecto</h4>
+                                <p>Tiempo total estimado: <span id="meses-totales">0</span> meses</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progress-timeline"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Configuración Financiera -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Configuración Financiera</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <strong>📋 Estructura de Cálculo:</strong><br>
+                                Subtotal + Profit + Administrativo + Fee + CAC = <strong>Total sin IVA</strong> + IVA = <strong>Total Cliente</strong>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Tipo de Margen Administrativo</label>
+                                    <div class="margen-toggle">
+                                        <div class="radio-group">
+                                            <input type="radio" id="margen-porcentaje" name="margen-tipo" value="porcentaje" checked>
+                                            <label for="margen-porcentaje">Porcentaje (%)</label>
+                                        </div>
+                                        <div class="radio-group">
+                                            <input type="radio" id="margen-valor" name="margen-tipo" value="valor">
+                                            <label for="margen-valor">Valor Fijo (COP)</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group" id="margen-porcentaje-group">
+                                    <label class="form-label">Factor Administrativo (%)</label>
+                                    <input type="number" id="margen-administrativo-porcentaje" class="form-input" step="0.1" value="25">
+                                </div>
+                                <div class="form-group" id="margen-valor-group" style="display: none;">
+                                    <label class="form-label">Factor Administrativo (COP)</label>
+                                    <input type="number" id="margen-administrativo-valor" class="form-input" step="1000" value="0">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Factor Profit (%)</label>
+                                    <input type="number" id="factor-profit" class="form-input" step="0.1" value="30">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Tipo CAC</label>
+                                    <div class="margen-toggle">
+                                        <div class="radio-group">
+                                            <input type="radio" id="cac-porcentaje" name="cac-tipo" value="porcentaje" checked>
+                                            <label for="cac-porcentaje">Porcentaje (%)</label>
+                                        </div>
+                                        <div class="radio-group">
+                                            <input type="radio" id="cac-valor" name="cac-tipo" value="valor">
+                                            <label for="cac-valor">Valor Fijo (COP)</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Tipo Fee Referenciación</label>
+                                    <div class="margen-toggle">
+                                        <div class="radio-group">
+                                            <input type="radio" id="fee-porcentaje" name="fee-tipo" value="porcentaje" checked>
+                                            <label for="fee-porcentaje">Porcentaje (%)</label>
+                                        </div>
+                                        <div class="radio-group">
+                                            <input type="radio" id="fee-valor" name="fee-tipo" value="valor">
+                                            <label for="fee-valor">Valor Fijo (COP)</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">CAC - Costo Adquisición (%)</label>
+                                    <input type="number" id="cac-porcentaje-valor" class="form-input" step="0.1" value="5">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">CAC - Valor Fijo (COP)</label>
+                                    <input type="number" id="cac-valor-fijo" class="form-input" step="10000" value="0">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Fee Referenciación (%)</label>
+                                    <input type="number" id="fee-porcentaje-valor" class="form-input" step="0.1" value="3">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Fee Referenciación (COP)</label>
+                                    <input type="number" id="fee-valor-fijo" class="form-input" step="10000" value="0">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Retención en la Fuente (%)</label>
+                                    <input type="number" id="retencion-fuente" class="form-input" step="0.1" value="4">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">IVA (%)</label>
+                                    <input type="number" id="iva-porcentaje" class="form-input" step="0.1" value="19">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Impuesto de Renta (%)</label>
+                                    <input type="number" id="impuesto-renta" class="form-input" step="0.1" value="33">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botón Calcular -->
+                    <div style="text-align: center; margin: 2rem 0;">
+                        <button id="calcular-cotizacion" class="btn btn-success btn-lg">
+                            🔄 Calcular Cotización Completa
+                        </button>
+                    </div>
+
+                    <!-- Resultado -->
+                    <div id="resultado-cotizacion">
+                        <!-- Resultado del cálculo -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historial Tab -->
+            <div class="tab-content" id="historial">
+                <div class="container">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Historial de Cotizaciones</h3>
+                            <div>
+                                <button id="exportar-historial" class="btn btn-success">
+                                    📊 Exportar a Excel
+                                </button>
+                                <button id="limpiar-historial" class="btn btn-danger">
+                                    🗑️ Limpiar Historial
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="historial-lista">
+                                <!-- Contenido dinámico -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal para ver detalles -->
+                    <div id="modal-detalle" class="modal" style="display: none;">
+                        <div class="modal-content">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Detalles de Cotización</h3>
+                                    <button id="cerrar-modal-detalle" class="btn btn-danger btn-sm">✖️</button>
+                                </div>
+                                <div class="card-body" id="detalle-contenido">
+                                    <!-- Contenido dinámico -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Sistema de Cotizaciones Digitales v2.2 Final - JavaScript Completo
+        class SistemaCotizaciones {
+            constructor() {
+                this.costosOperativos = [];
+                this.serviciosDigitales = [];
+                this.configuracion = {
+                    margen_administrativo_porcentaje: 25,
+                    margen_administrativo_valor: 0,
+                    margen_administrativo_tipo: 'porcentaje',
+                    factor_profit_porcentaje: 30,
+                    cac_porcentaje: 5,
+                    cac_valor: 0,
+                    cac_tipo: 'porcentaje',
+                    fee_porcentaje: 3,
+                    fee_valor: 0,
+                    fee_tipo: 'porcentaje',
+                    retencion_fuente_porcentaje: 4,
+                    iva_porcentaje: 19,
+                    impuesto_renta_porcentaje: 33,
+                    pais: 'Colombia'
+                };
+                this.historialCotizaciones = [];
+                this.serviciosSeleccionados = [];
+                this.editandoServicio = null;
+                
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', () => this.init());
+                } else {
+                    this.init();
+                }
+            }
+
+            init() {
+                this.cargarDatosPersistentes();
+                this.cargarDatosIniciales();
+                this.initEventListeners();
+                this.actualizarFecha();
+                this.actualizarDashboard();
+            }
+
+            cargarDatosPersistentes() {
+                try {
+                    const datosGuardados = localStorage.getItem('sistemaCotizacionesV22');
+                    if (datosGuardados) {
+                        const datos = JSON.parse(datosGuardados);
+                        this.costosOperativos = datos.costosOperativos || [];
+                        this.serviciosDigitales = datos.serviciosDigitales || [];
+                        this.configuracion = { ...this.configuracion, ...datos.configuracion };
+                        this.historialCotizaciones = datos.historialCotizaciones || [];
+                    }
+                } catch (e) {
+                    console.error('Error cargando datos persistentes:', e);
+                }
+            }
+
+            guardarDatos() {
+                try {
+                    const datos = {
+                        costosOperativos: this.costosOperativos,
+                        serviciosDigitales: this.serviciosDigitales,
+                        configuracion: this.configuracion,
+                        historialCotizaciones: this.historialCotizaciones,
+                        fechaGuardado: new Date().toISOString(),
+                        version: '2.2'
+                    };
+                    localStorage.setItem('sistemaCotizacionesV22', JSON.stringify(datos));
+                    this.mostrarMensaje('Datos guardados exitosamente', 'success');
+                } catch (e) {
+                    this.mostrarMensaje('Error guardando datos', 'error');
+                    console.error('Error guardando datos:', e);
+                }
+            }
+
+            mostrarMensaje(mensaje, tipo = 'info') {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `mensaje mensaje-${tipo}`;
+                messageDiv.textContent = mensaje;
+                messageDiv.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 12px 20px;
+                    border-radius: 6px;
+                    color: white;
+                    z-index: 10000;
+                    animation: slideIn 0.3s ease-out;
+                    font-weight: 600;
+                `;
+                
+                if (tipo === 'success') {
+                    messageDiv.style.backgroundColor = '#10b981';
+                } else if (tipo === 'error') {
+                    messageDiv.style.backgroundColor = '#ef4444';
+                } else {
+                    messageDiv.style.backgroundColor = '#3b82f6';
+                }
+                
+                document.body.appendChild(messageDiv);
+                
+                setTimeout(() => {
+                    messageDiv.remove();
+                }, 3000);
+            }
+
+            cargarDatosIniciales() {
+                if (this.costosOperativos.length === 0) {
+                    this.costosOperativos = [
+                        {"proveedor": "Interno", "rol": "Diseñador Gráfico", "tarifa_cop": 110000, "nivel": "Mid", "categoria": "Diseño"},
+                        {"proveedor": "Interno", "rol": "Diseñador Web Frontend", "tarifa_cop": 132000, "nivel": "Mid", "categoria": "Desarrollo"},
+                        {"proveedor": "Interno", "rol": "Desarrollador Backend", "tarifa_cop": 154000, "nivel": "Mid", "categoria": "Desarrollo"},
+                        {"proveedor": "Interno", "rol": "Project Manager Digital", "tarifa_cop": 176000, "nivel": "Senior", "categoria": "Gestión"},
+                        {"proveedor": "Interno", "rol": "Analista de Negocios", "tarifa_cop": 154000, "nivel": "Mid", "categoria": "Negocios"},
+                        {"proveedor": "Interno", "rol": "Analista de Datos", "tarifa_cop": 198000, "nivel": "Senior", "categoria": "Tecnología"},
+                        {"proveedor": "Interno", "rol": "Content Manager", "tarifa_cop": 123200, "nivel": "Mid", "categoria": "Comunicaciones"},
+                        {"proveedor": "Interno", "rol": "SEO/SEM Specialist", "tarifa_cop": 140800, "nivel": "Mid", "categoria": "Digital"},
+                        {"proveedor": "Interno", "rol": "Social Media Manager", "tarifa_cop": 110000, "nivel": "Junior", "categoria": "Redes sociales"},
+                        {"proveedor": "Interno", "rol": "UX/UI Designer", "tarifa_cop": 167200, "nivel": "Senior", "categoria": "Diseño"},
+                        {"proveedor": "Interno", "rol": "Community Manager", "tarifa_cop": 96800, "nivel": "Junior", "categoria": "Redes sociales"},
+                        {"proveedor": "Interno", "rol": "Copywriter", "tarifa_cop": 118800, "nivel": "Mid", "categoria": "Comunicaciones"},
+                        {"proveedor": "Externo", "rol": "Growth Hacker", "tarifa_cop": 184800, "nivel": "Senior", "categoria": "Digital"},
+                        {"proveedor": "Interno", "rol": "Digital Marketing Specialist", "tarifa_cop": 132000, "nivel": "Mid", "categoria": "Digital"}
+                    ];
+                }
+
+                if (this.serviciosDigitales.length === 0) {
+                    this.serviciosDigitales = [
+                        {
+                            "id": 1,
+                            "servicio": "Diseño de Página Web Básica",
+                            "descripcion": "Sitio web informativo hasta 5 páginas",
+                            "tiempo_meses": 2,
+                            "roles": [
+                                {"rol": "Diseñador Web Frontend", "horas": 40},
+                                {"rol": "UX/UI Designer", "horas": 20},
+                                {"rol": "Project Manager Digital", "horas": 20}
+                            ]
+                        },
+                        {
+                            "id": 2,
+                            "servicio": "Desarrollo Web Completo",
+                            "descripcion": "Sitio web con funcionalidades avanzadas",
+                            "tiempo_meses": 4,
+                            "roles": [
+                                {"rol": "Diseñador Web Frontend", "horas": 60},
+                                {"rol": "Desarrollador Backend", "horas": 80},
+                                {"rol": "UX/UI Designer", "horas": 30},
+                                {"rol": "Project Manager Digital", "horas": 30}
+                            ]
+                        },
+                        {
+                            "id": 3,
+                            "servicio": "E-Commerce Completo",
+                            "descripcion": "Tienda online con carrito de compras y gestión",
+                            "tiempo_meses": 6,
+                            "roles": [
+                                {"rol": "Desarrollador Backend", "horas": 120},
+                                {"rol": "Diseñador Web Frontend", "horas": 80},
+                                {"rol": "UX/UI Designer", "horas": 60},
+                                {"rol": "Project Manager Digital", "horas": 40}
+                            ]
+                        }
+                    ];
+                }
+
+                this.renderCostosOperativos();
+                this.renderServicios();
+            }
+
+            initEventListeners() {
+                // Navegación por tabs
+                document.querySelectorAll('.nav-tab').forEach(tab => {
+                    tab.addEventListener('click', () => this.switchTab(tab.dataset.tab));
+                });
+
+                // Botones de guardar
+                document.getElementById('guardar-costos')?.addEventListener('click', () => this.guardarDatos());
+                document.getElementById('guardar-servicios')?.addEventListener('click', () => this.guardarDatos());
+                document.getElementById('guardar-cotizacion')?.addEventListener('click', () => this.guardarCotizacionBorrador());
+
+                // Nuevo: Botón limpiar cotización
+                document.getElementById('limpiar-cotizacion')?.addEventListener('click', () => this.limpiarCotizacion());
+
+                // Costos operativos
+                document.getElementById('agregar-rol')?.addEventListener('click', () => this.agregarRol());
+
+                // Servicios
+                document.getElementById('agregar-servicio')?.addEventListener('click', () => this.mostrarFormularioServicio());
+                document.getElementById('cerrar-modal')?.addEventListener('click', () => this.cerrarModal());
+                document.getElementById('cancelar-servicio')?.addEventListener('click', () => this.cerrarModal());
+                document.getElementById('guardar-servicio')?.addEventListener('click', () => this.guardarServicio());
+                document.getElementById('agregar-rol-servicio')?.addEventListener('click', () => this.agregarRolServicio());
+
+                // Cotizaciones
+                document.getElementById('agregar-servicio-cotizacion')?.addEventListener('click', () => this.agregarServicioCotizacion());
+                document.getElementById('calcular-cotizacion')?.addEventListener('click', () => this.calcularCotizacionCompleta());
+
+                // Configuración financiera
+                document.querySelectorAll('input[name="margen-tipo"]').forEach(radio => {
+                    radio.addEventListener('change', () => this.toggleMargenAdministrativo());
+                });
+
+                document.querySelectorAll('input[name="cac-tipo"]').forEach(radio => {
+                    radio.addEventListener('change', () => this.toggleCACTipo());
+                });
+
+                document.querySelectorAll('input[name="fee-tipo"]').forEach(radio => {
+                    radio.addEventListener('change', () => this.toggleFeeTipo());
+                });
+
+                // Historial
+                document.getElementById('limpiar-historial')?.addEventListener('click', () => this.limpiarHistorial());
+                document.getElementById('exportar-historial')?.addEventListener('click', () => this.exportarHistorialExcel());
+                document.getElementById('cerrar-modal-detalle')?.addEventListener('click', () => this.cerrarModalDetalle());
+
+                // Tiempo de servicio
+                document.getElementById('servicio-tiempo')?.addEventListener('change', () => this.actualizarResumenHoras());
+            }
+
+            // NUEVA FUNCIÓN: Limpiar cotización
+            limpiarCotizacion() {
+                if (confirm('¿Estás seguro de limpiar todos los datos de la cotización actual?')) {
+                    // Limpiar campos del cliente
+                    document.getElementById('cliente-nombre').value = '';
+                    document.getElementById('proyecto-nombre').value = '';
+                    document.getElementById('cotizacion-vigencia').value = '30';
+                    
+                    // Limpiar servicios seleccionados
+                    document.getElementById('servicios-cotizacion').innerHTML = '';
+                    
+                    // Ocultar timeline  
+                    document.getElementById('timeline-proyecto').style.display = 'none';
+                    
+                    // Limpiar resultado
+                    document.getElementById('resultado-cotizacion').innerHTML = '';
+                    
+                    // Actualizar fecha
+                    this.actualizarFecha();
+                    
+                    this.mostrarMensaje('Cotización limpiada exitosamente', 'success');
+                }
+            }
+
+            switchTab(tabName) {
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                document.querySelectorAll('.nav-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                document.getElementById(tabName)?.classList.add('active');
+                document.querySelector(`[data-tab="${tabName}"]`)?.classList.add('active');
+                
+                if (tabName === 'costos') {
+                    this.renderCostosOperativos();
+                } else if (tabName === 'servicios') {
+                    this.renderServicios();
+                } else if (tabName === 'cotizaciones') {
+                    this.cargarConfiguracionEnCotizacion();
+                } else if (tabName === 'historial') {
+                    this.renderHistorial();
+                } else if (tabName === 'dashboard') {
+                    this.actualizarDashboard();
+                }
+            }
+
+            renderCostosOperativos() {
+                const tbody = document.getElementById('costos-tbody');
+                if (!tbody) return;
+
+                const categorias = ["Diseño", "Desarrollo", "Marketing", "Gestión", "Consultoría", "Análisis", "Comunicaciones", "Redes sociales", "Negocios", "Digital", "Tecnología"];
+
+                tbody.innerHTML = this.costosOperativos.map((costo, index) => `
+                    <tr>
+                        <td>
+                            <select onchange="sistema.costosOperativos[${index}].proveedor = this.value" class="form-select">
+                                <option value="Interno" ${costo.proveedor === 'Interno' ? 'selected' : ''}>Interno</option>
+                                <option value="Externo" ${costo.proveedor === 'Externo' ? 'selected' : ''}>Externo</option>
+                                <option value="Freelance" ${costo.proveedor === 'Freelance' ? 'selected' : ''}>Freelance</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text" value="${costo.rol}" 
+                                   onchange="sistema.costosOperativos[${index}].rol = this.value"
+                                   class="form-input">
+                        </td>
+                        <td>
+                            <input type="number" value="${costo.tarifa_cop}" step="1000"
+                                   onchange="sistema.costosOperativos[${index}].tarifa_cop = parseInt(this.value)"
+                                   class="form-input">
+                        </td>
+                        <td>
+                            <select onchange="sistema.costosOperativos[${index}].nivel = this.value" class="form-select">
+                                <option value="Junior" ${costo.nivel === 'Junior' ? 'selected' : ''}>Junior</option>
+                                <option value="Mid" ${costo.nivel === 'Mid' ? 'selected' : ''}>Mid</option>
+                                <option value="Senior" ${costo.nivel === 'Senior' ? 'selected' : ''}>Senior</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select onchange="sistema.costosOperativos[${index}].categoria = this.value" class="form-select">
+                                ${categorias.map(cat => `
+                                    <option value="${cat}" ${costo.categoria === cat ? 'selected' : ''}>${cat}</option>
+                                `).join('')}
+                            </select>
+                        </td>
+                        <td>
+                            <button onclick="sistema.eliminarRol(${index})" class="btn btn-danger btn-sm">
+                                🗑️
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            agregarRol() {
+                this.costosOperativos.push({
+                    proveedor: "Interno",
+                    rol: "Nuevo Rol",
+                    tarifa_cop: 120000,
+                    nivel: "Mid",
+                    categoria: "Digital"
+                });
+                this.renderCostosOperativos();
+            }
+
+            eliminarRol(index) {
+                if (confirm('¿Estás seguro de eliminar este rol?')) {
+                    this.costosOperativos.splice(index, 1);
+                    this.renderCostosOperativos();
+                }
+            }
+
+            renderServicios() {
+                const lista = document.getElementById('servicios-lista');
+                if (!lista) return;
+
+                lista.innerHTML = this.serviciosDigitales.map((servicio, index) => `
+                    <div class="card" style="margin-bottom: 1rem;">
+                        <div class="card-header">
+                            <h4>${servicio.servicio}</h4>
+                            <div>
+                                <button onclick="sistema.editarServicio(${index})" class="btn btn-sm">
+                                    ✏️ Editar
+                                </button>
+                                <button onclick="sistema.eliminarServicio(${index})" class="btn btn-danger btn-sm">
+                                    🗑️ Eliminar
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Descripción:</strong> ${servicio.descripcion}</p>
+                            <p><strong>Tiempo de ejecución:</strong> ${servicio.tiempo_meses} mes(es)</p>
+                            
+                            <div class="service-roles">
+                                <h5>Roles involucrados:</h5>
+                                ${servicio.roles.map(rol => {
+                                    const costoRol = this.costosOperativos.find(c => c.rol === rol.rol);
+                                    const horasPorMes = Math.ceil(rol.horas / servicio.tiempo_meses);
+                                    return `
+                                        <div class="role-item">
+                                            <div class="role-info">
+                                                <span>${rol.rol}</span>
+                                                <span class="seniority-badge ${(costoRol?.nivel || 'Mid').toLowerCase()}">${costoRol?.nivel || 'Mid'}</span>
+                                                <span>$${costoRol?.tarifa_cop?.toLocaleString() || '0'}/h</span>
+                                            </div>
+                                            <div>
+                                                <strong>${rol.horas}h total</strong> (${horasPorMes}h/mes)
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <strong>Total horas:</strong> ${servicio.roles.reduce((total, rol) => total + rol.horas, 0)} horas
+                                <br><strong>Horas promedio por mes:</strong> ${Math.ceil(servicio.roles.reduce((total, rol) => total + rol.horas, 0) / servicio.tiempo_meses)} horas/mes
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // [Continuamos con métodos de servicios...]
+            mostrarFormularioServicio(servicio = null) {
+                this.editandoServicio = servicio;
+                const modal = document.getElementById('modal-servicio');
+                const titulo = document.getElementById('modal-titulo');
+                
+                if (servicio) {
+                    titulo.textContent = 'Editar Servicio';
+                    document.getElementById('servicio-nombre').value = servicio.servicio;
+                    document.getElementById('servicio-descripcion').value = servicio.descripcion;
+                    document.getElementById('servicio-tiempo').value = servicio.tiempo_meses;
+                } else {
+                    titulo.textContent = 'Nuevo Servicio';
+                    document.getElementById('servicio-nombre').value = '';
+                    document.getElementById('servicio-descripcion').value = '';
+                    document.getElementById('servicio-tiempo').value = '3';
+                }
+                
+                this.renderRolesServicio(servicio ? servicio.roles : []);
+                this.actualizarResumenHoras();
+                modal.style.display = 'flex';
+            }
+
+            cerrarModal() {
+                document.getElementById('modal-servicio').style.display = 'none';
+                this.editandoServicio = null;
+            }
+
+            renderRolesServicio(roles = []) {
+                const container = document.getElementById('roles-servicio');
+                if (!container) return;
+
+                container.innerHTML = roles.map((rol, index) => {
+                    const costoRol = this.costosOperativos.find(c => c.rol === rol.rol);
+                    return `
+                        <div class="form-row" style="align-items: end; margin-bottom: 0.5rem;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <select class="form-select" id="rol-select-${index}">
+                                    ${this.costosOperativos.map(costo => `
+                                        <option value="${costo.rol}" ${costo.rol === rol.rol ? 'selected' : ''}>
+                                            ${costo.rol} - ${costo.nivel} - $${costo.tarifa_cop.toLocaleString()}/hora
+                                        </option>
+                                    `).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <input type="number" class="form-input" id="horas-${index}" 
+                                       value="${rol.horas}" placeholder="Horas" min="1" 
+                                       onchange="sistema.actualizarResumenHoras()">
+                            </div>
+                            <button type="button" onclick="sistema.eliminarRolServicio(${index})" 
+                                    class="btn btn-danger btn-sm">🗑️</button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            agregarRolServicio() {
+                const container = document.getElementById('roles-servicio');
+                const rolesActuales = this.obtenerRolesServicioActuales();
+                
+                const nuevoIndex = rolesActuales.length;
+                const nuevoRolHtml = `
+                    <div class="form-row" style="align-items: end; margin-bottom: 0.5rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <select class="form-select" id="rol-select-${nuevoIndex}">
+                                ${this.costosOperativos.map(costo => `
+                                    <option value="${costo.rol}">
+                                        ${costo.rol} - ${costo.nivel} - $${costo.tarifa_cop.toLocaleString()}/hora
+                                    </option>
+                                `).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <input type="number" class="form-input" id="horas-${nuevoIndex}" 
+                                   value="10" placeholder="Horas" min="1" 
+                                   onchange="sistema.actualizarResumenHoras()">
+                        </div>
+                        <button type="button" onclick="sistema.eliminarRolServicio(${nuevoIndex})" 
+                                class="btn btn-danger btn-sm">🗑️</button>
+                    </div>
+                `;
+                
+                container.insertAdjacentHTML('beforeend', nuevoRolHtml);
+                this.actualizarResumenHoras();
+            }
+
+            eliminarRolServicio(index) {
+                const container = document.getElementById('roles-servicio');
+                const rows = container.children;
+                if (rows[index]) {
+                    rows[index].remove();
+                    this.actualizarResumenHoras();
+                }
+            }
+
+            obtenerRolesServicioActuales() {
+                const container = document.getElementById('roles-servicio');
+                const roles = [];
+                
+                for (let i = 0; i < container.children.length; i++) {
+                    const rolSelect = document.getElementById(`rol-select-${i}`);
+                    const horasInput = document.getElementById(`horas-${i}`);
+                    
+                    if (rolSelect && horasInput) {
+                        roles.push({
+                            rol: rolSelect.value,
+                            horas: parseInt(horasInput.value) || 0
+                        });
+                    }
+                }
+                
+                return roles;
+            }
+
+            actualizarResumenHoras() {
+                const tiempoMeses = parseInt(document.getElementById('servicio-tiempo')?.value) || 3;
+                const roles = this.obtenerRolesServicioActuales();
+                const totalHoras = roles.reduce((total, rol) => total + rol.horas, 0);
+                const horasPorMes = Math.ceil(totalHoras / tiempoMeses);
+                
+                const resumen = document.getElementById('resumen-horas');
+                if (resumen) {
+                    resumen.style.display = 'block';
+                    resumen.innerHTML = `
+                        <strong>📊 Resumen del Servicio:</strong><br>
+                        • Total de horas: ${totalHoras} horas<br>
+                        • Tiempo de ejecución: ${tiempoMeses} mes(es)<br>
+                        • Horas promedio por mes: ${horasPorMes} horas/mes
+                    `;
+                }
+            }
+
+            guardarServicio() {
+                const nombre = document.getElementById('servicio-nombre').value.trim();
+                const descripcion = document.getElementById('servicio-descripcion').value.trim();
+                const tiempoMeses = parseInt(document.getElementById('servicio-tiempo').value) || 3;
+                const roles = this.obtenerRolesServicioActuales();
+
+                if (!nombre || !descripcion || roles.length === 0) {
+                    this.mostrarMensaje('Por favor completa todos los campos', 'error');
+                    return;
+                }
+
+                const servicio = {
+                    id: this.editandoServicio ? this.editandoServicio.id : Date.now(),
+                    servicio: nombre,
+                    descripcion: descripcion,
+                    tiempo_meses: tiempoMeses,
+                    roles: roles
+                };
+
+                if (this.editandoServicio) {
+                    const index = this.serviciosDigitales.findIndex(s => s.id === this.editandoServicio.id);
+                    this.serviciosDigitales[index] = servicio;
+                } else {
+                    this.serviciosDigitales.push(servicio);
+                }
+
+                this.renderServicios();
+                this.cerrarModal();
+                this.mostrarMensaje('Servicio guardado exitosamente', 'success');
+            }
+
+            editarServicio(index) {
+                this.mostrarFormularioServicio(this.serviciosDigitales[index]);
+            }
+
+            eliminarServicio(index) {
+                if (confirm('¿Estás seguro de eliminar este servicio?')) {
+                    this.serviciosDigitales.splice(index, 1);
+                    this.renderServicios();
+                    this.mostrarMensaje('Servicio eliminado', 'success');
+                }
+            }
+
+            // [Continúa con métodos de cotización...]
+
+            cargarConfiguracionEnCotizacion() {
+                // Cargar valores de configuración en los inputs de cotización
+                document.getElementById('margen-administrativo-porcentaje').value = this.configuracion.margen_administrativo_porcentaje;
+                document.getElementById('margen-administrativo-valor').value = this.configuracion.margen_administrativo_valor;
+                document.getElementById('factor-profit').value = this.configuracion.factor_profit_porcentaje;
+                document.getElementById('cac-porcentaje-valor').value = this.configuracion.cac_porcentaje;
+                document.getElementById('cac-valor-fijo').value = this.configuracion.cac_valor;
+                document.getElementById('fee-porcentaje-valor').value = this.configuracion.fee_porcentaje;
+                document.getElementById('fee-valor-fijo').value = this.configuracion.fee_valor;
+                document.getElementById('retencion-fuente').value = this.configuracion.retencion_fuente_porcentaje;
+                document.getElementById('iva-porcentaje').value = this.configuracion.iva_porcentaje;
+                document.getElementById('impuesto-renta').value = this.configuracion.impuesto_renta_porcentaje;
+
+                // Configurar tipos
+                document.querySelector(`input[name="margen-tipo"][value="${this.configuracion.margen_administrativo_tipo}"]`).checked = true;
+                document.querySelector(`input[name="cac-tipo"][value="${this.configuracion.cac_tipo}"]`).checked = true;
+                document.querySelector(`input[name="fee-tipo"][value="${this.configuracion.fee_tipo}"]`).checked = true;
+                
+                this.toggleMargenAdministrativo();
+                this.toggleCACTipo();
+                this.toggleFeeTipo();
+            }
+
+            toggleMargenAdministrativo() {
+                const tipo = document.querySelector('input[name="margen-tipo"]:checked')?.value || 'porcentaje';
+                const porcentajeGroup = document.getElementById('margen-porcentaje-group');
+                const valorGroup = document.getElementById('margen-valor-group');
+                
+                this.configuracion.margen_administrativo_tipo = tipo;
+                
+                if (tipo === 'porcentaje') {
+                    porcentajeGroup.style.display = 'block';
+                    valorGroup.style.display = 'none';
+                } else {
+                    porcentajeGroup.style.display = 'none';
+                    valorGroup.style.display = 'block';
+                }
+            }
+
+            toggleCACTipo() {
+                const tipo = document.querySelector('input[name="cac-tipo"]:checked')?.value || 'porcentaje';
+                this.configuracion.cac_tipo = tipo; 
+            }
+
+            toggleFeeTipo() {
+                const tipo = document.querySelector('input[name="fee-tipo"]:checked')?.value || 'porcentaje';
+                this.configuracion.fee_tipo = tipo;
+            }
+
+            agregarServicioCotizacion() {
+                const container = document.getElementById('servicios-cotizacion');
+                const serviciosActuales = container.children.length;
+                
+                const servicioHtml = `
+                    <div class="cotizacion-item" id="servicio-cot-${serviciosActuales}">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Servicio</label>
+                                <select class="form-select" id="servicio-select-${serviciosActuales}" 
+                                        onchange="sistema.cargarRolesServicioCotizacion(${serviciosActuales})">
+                                    <option value="">Seleccionar servicio...</option>
+                                    ${this.serviciosDigitales.map(servicio => `
+                                        <option value="${servicio.id}">${servicio.servicio} (${servicio.tiempo_meses} meses)</option>
+                                    `).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Cantidad</label>
+                                <input type="number" class="form-input" id="cantidad-${serviciosActuales}" 
+                                       value="1" min="1" onchange="sistema.actualizarTimelineProyecto()">
+                            </div>
+                            <div class="form-group">
+                                <button type="button" onclick="sistema.eliminarServicioCotizacion(${serviciosActuales})" 
+                                        class="btn btn-danger btn-sm" style="margin-top: 1.8rem;">
+                                    🗑️ Eliminar
+                                </button>
+                            </div>
+                        </div>
+                        <div id="roles-cotizacion-${serviciosActuales}">
+                            <!-- Roles se cargarán aquí -->
+                        </div>
+                    </div>
+                `;
+                
+                container.insertAdjacentHTML('beforeend', servicioHtml);
+                this.actualizarTimelineProyecto();
+            }
+
+            cargarRolesServicioCotizacion(index) {
+                const select = document.getElementById(`servicio-select-${index}`);
+                const rolesContainer = document.getElementById(`roles-cotizacion-${index}`);
+                const servicioId = parseInt(select.value);
+                
+                if (!servicioId) {
+                    rolesContainer.innerHTML = '';
+                    this.actualizarTimelineProyecto();
+                    return;
+                }
+                
+                const servicio = this.serviciosDigitales.find(s => s.id === servicioId);
+                if (!servicio) return;
+                
+                rolesContainer.innerHTML = `
+                    <h5>📋 Roles involucrados:</h5>
+                    <div class="service-roles">
+                        ${servicio.roles.map((rol, rolIndex) => {
+                            const costoRol = this.costosOperativos.find(c => c.rol === rol.rol);
+                            return `
+                                <div class="role-item">
+                                    <div class="role-info">
+                                        <span>${rol.rol}</span>
+                                        <span class="seniority-badge ${(costoRol?.nivel || 'Mid').toLowerCase()}">${costoRol?.nivel || 'Mid'}</span>
+                                        <span>$${costoRol?.tarifa_cop?.toLocaleString() || '0'}/h</span>
+                                    </div>
+                                    <div>
+                                        <input type="number" class="form-input" 
+                                               id="horas-cot-${index}-${rolIndex}" 
+                                               value="${rol.horas}" min="1" 
+                                               style="width: 80px; display: inline-block;">
+                                        <span> horas</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                
+                this.actualizarTimelineProyecto();
+            }
+
+            eliminarServicioCotizacion(index) {
+                const elemento = document.getElementById(`servicio-cot-${index}`);
+                if (elemento) {
+                    elemento.remove();
+                    this.actualizarTimelineProyecto();
+                }
+            }
+
+            actualizarTimelineProyecto() {
+                const serviciosContainer = document.getElementById('servicios-cotizacion');
+                const timeline = document.getElementById('timeline-proyecto');
+                let mesesTotales = 0;
+                
+                for (let i = 0; i < serviciosContainer.children.length; i++) {
+                    const servicioSelect = document.getElementById(`servicio-select-${i}`);
+                    const cantidadInput = document.getElementById(`cantidad-${i}`);
+                    
+                    if (servicioSelect && cantidadInput && servicioSelect.value) {
+                        const servicioId = parseInt(servicioSelect.value);
+                        const cantidad = parseInt(cantidadInput.value) || 1;
+                        const servicio = this.serviciosDigitales.find(s => s.id === servicioId);
+                        
+                        if (servicio) {
+                            mesesTotales = Math.max(mesesTotales, servicio.tiempo_meses * cantidad);
+                        }
+                    }
+                }
+                
+                if (mesesTotales > 0) {
+                    timeline.style.display = 'block';
+                    document.getElementById('meses-totales').textContent = mesesTotales;
+                    
+                    const progressFill = document.getElementById('progress-timeline');
+                    const progressPercent = Math.min((mesesTotales / 24) * 100, 100); // Máximo 24 meses
+                    progressFill.style.width = `${progressPercent}%`;
+                } else {
+                    timeline.style.display = 'none';
+                }
+            }
+
+            // MÉTODO PRINCIPAL CON LA NUEVA ESTRUCTURA DE CÁLCULO CORREGIDA
+            calcularCotizacionCompleta() {
+                const cliente = document.getElementById('cliente-nombre').value.trim();
+                const proyecto = document.getElementById('proyecto-nombre').value.trim();
+                
+                if (!cliente || !proyecto) {
+                    this.mostrarMensaje('Por favor completa los datos del cliente y proyecto', 'error');
+                    return;
+                }
+
+                // Obtener configuración actual
+                this.configuracion.margen_administrativo_porcentaje = parseFloat(document.getElementById('margen-administrativo-porcentaje').value) || 25;
+                this.configuracion.margen_administrativo_valor = parseFloat(document.getElementById('margen-administrativo-valor').value) || 0;
+                this.configuracion.factor_profit_porcentaje = parseFloat(document.getElementById('factor-profit').value) || 30;
+                this.configuracion.cac_porcentaje = parseFloat(document.getElementById('cac-porcentaje-valor').value) || 5;
+                this.configuracion.cac_valor = parseFloat(document.getElementById('cac-valor-fijo').value) || 0;
+                this.configuracion.fee_porcentaje = parseFloat(document.getElementById('fee-porcentaje-valor').value) || 3;
+                this.configuracion.fee_valor = parseFloat(document.getElementById('fee-valor-fijo').value) || 0;
+                this.configuracion.retencion_fuente_porcentaje = parseFloat(document.getElementById('retencion-fuente').value) || 4;
+                this.configuracion.iva_porcentaje = parseFloat(document.getElementById('iva-porcentaje').value) || 19;
+                this.configuracion.impuesto_renta_porcentaje = parseFloat(document.getElementById('impuesto-renta').value) || 33;
+
+                // 1. CALCULAR SUBTOTAL (COSTO DE OPERACIÓN)
+                let subtotal = 0;
+                const detalles = [];
+                let mesesTotales = 0;
+                
+                const serviciosContainer = document.getElementById('servicios-cotizacion');
+                for (let i = 0; i < serviciosContainer.children.length; i++) {
+                    const servicioSelect = document.getElementById(`servicio-select-${i}`);
+                    const cantidadInput = document.getElementById(`cantidad-${i}`);
+                    
+                    if (!servicioSelect || !cantidadInput || !servicioSelect.value) continue;
+                    
+                    const servicioId = parseInt(servicioSelect.value);
+                    const cantidad = parseInt(cantidadInput.value) || 1;
+                    const servicio = this.serviciosDigitales.find(s => s.id === servicioId);
+                    
+                    if (!servicio) continue;
+                    
+                    let costoServicio = 0;
+                    const rolesDetalle = [];
+                    
+                    servicio.roles.forEach((rol, rolIndex) => {
+                        const horasInput = document.getElementById(`horas-cot-${i}-${rolIndex}`);
+                        const horas = horasInput ? parseInt(horasInput.value) || rol.horas : rol.horas;
+                        const costoRol = this.costosOperativos.find(c => c.rol === rol.rol);
+                        const tarifa = costoRol ? costoRol.tarifa_cop : 0;
+                        const costoRolTotal = horas * tarifa * cantidad;
+                        
+                        costoServicio += costoRolTotal;
+                        rolesDetalle.push({
+                            rol: rol.rol,
+                            horas: horas * cantidad,
+                            tarifa: tarifa,
+                            costo: costoRolTotal
+                        });
+                    });
+                    
+                    subtotal += costoServicio;
+                    mesesTotales = Math.max(mesesTotales, servicio.tiempo_meses * cantidad);
+                    detalles.push({
+                        servicio: servicio.servicio,
+                        cantidad: cantidad,
+                        tiempo_meses: servicio.tiempo_meses,
+                        roles: rolesDetalle,
+                        costo: costoServicio
+                    });
+                }
+
+                if (subtotal === 0) {
+                    this.mostrarMensaje('No hay servicios seleccionados para calcular', 'error');
+                    return;
+                }
+
+                // 2. SUMAR TODOS LOS FACTORES AL SUBTOTAL
+                let factorProfit = subtotal * (this.configuracion.factor_profit_porcentaje / 100);
+
+                let factorAdministrativo = 0;
+                if (this.configuracion.margen_administrativo_tipo === 'porcentaje') {
+                    factorAdministrativo = subtotal * (this.configuracion.margen_administrativo_porcentaje / 100);
+                } else {
+                    factorAdministrativo = this.configuracion.margen_administrativo_valor;
+                }
+
+                let feeReferenciacion = 0;
+                if (this.configuracion.fee_tipo === 'porcentaje') {
+                    feeReferenciacion = subtotal * (this.configuracion.fee_porcentaje / 100);
+                } else {
+                    feeReferenciacion = this.configuracion.fee_valor;
+                }
+
+                let cac = 0;
+                if (this.configuracion.cac_tipo === 'porcentaje') {
+                    cac = subtotal * (this.configuracion.cac_porcentaje / 100);
+                } else {
+                    cac = this.configuracion.cac_valor;
+                }
+
+                // 3. TOTAL SIN IVA (NUEVO)
+                const totalSinIVA = subtotal + factorProfit + factorAdministrativo + feeReferenciacion + cac;
+                
+                // 4. AGREGAR IVA = TOTAL PARA EL CLIENTE
+                const iva = totalSinIVA * (this.configuracion.iva_porcentaje / 100);
+                const totalCliente = totalSinIVA + iva;
+
+                // 5. ANÁLISIS DE UTILIDADES
+                const sinIVA = totalCliente - iva;
+                const retencionFuente = sinIVA * (this.configuracion.retencion_fuente_porcentaje / 100);
+                const baseImponible = sinIVA - retencionFuente;
+                const tributacionTotal = baseImponible * (this.configuracion.impuesto_renta_porcentaje / 100);
+                const despuesTributacion = baseImponible - tributacionTotal;
+                
+                // UTILIDADES SEGÚN LA NUEVA ESTRUCTURA
+                const costosFijos = subtotal; // El subtotal son los costos fijos (operación)
+                const utilidadBase = despuesTributacion - costosFijos;
+                const utilidadAdministrativa = utilidadBase - factorAdministrativo; // CAMBIO DE NOMBRE
+                const utilidadNeta = utilidadAdministrativa - (cac + feeReferenciacion);
+
+                // Mostrar resultado
+                this.mostrarResultadoCotizacionFinal({
+                    cliente,
+                    proyecto,
+                    mesesTotales,
+                    detalles,
+                    subtotal,
+                    factorProfit,
+                    factorAdministrativo,
+                    feeReferenciacion,
+                    cac,
+                    totalSinIVA, // NUEVO
+                    iva,
+                    totalCliente,
+                    sinIVA,
+                    retencionFuente,
+                    tributacionTotal,
+                    despuesTributacion,
+                    costosFijos,
+                    utilidadBase,
+                    utilidadAdministrativa, // CAMBIO DE NOMBRE
+                    utilidadNeta
+                });
+
+                // Guardar en historial
+                this.historialCotizaciones.push({
+                    id: Date.now(),
+                    fecha: new Date().toISOString(),
+                    cliente,
+                    proyecto,
+                    mesesTotales,
+                    subtotal,
+                    utilidadNeta,
+                    totalCliente,
+                    totalSinIVA, // NUEVO
+                    detalles,
+                    configuracion: {...this.configuracion}
+                });
+
+                this.actualizarDashboard();
+            }
+
+            mostrarResultadoCotizacionFinal(resultado) {
+                const container = document.getElementById('resultado-cotizacion');
+                
+                container.innerHTML = `
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>💼 Cotización: ${resultado.proyecto}</h3>
+                            <div>
+                                <button onclick="sistema.exportarCotizacionExcel()" class="btn btn-success">
+                                    📊 Exportar a Excel
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div>
+                                    <p><strong>Cliente:</strong> ${resultado.cliente}</p>
+                                    <p><strong>Fecha:</strong> ${new Date().toLocaleDateString()}</p>
+                                </div>
+                                <div>
+                                    <p><strong>Duración total:</strong> ${resultado.mesesTotales} meses</p>
+                                    <p><strong>Vigencia:</strong> ${document.getElementById('cotizacion-vigencia').value} días</p>
+                                </div>
+                            </div>
+                            
+                            <h4>📋 Detalles de Servicios:</h4>
+                            ${resultado.detalles.map(detalle => `
+                                <div class="cotizacion-item">
+                                    <h5>${detalle.servicio} ${detalle.cantidad > 1 ? `(x${detalle.cantidad})` : ''}</h5>
+                                    <p><strong>Duración:</strong> ${detalle.tiempo_meses} meses</p>
+                                    <div class="service-roles">
+                                        ${detalle.roles.map(rol => `
+                                            <div class="role-item">
+                                                <span>${rol.rol}: ${rol.horas}h × $${rol.tarifa.toLocaleString()}</span>
+                                                <strong>$${rol.costo.toLocaleString()}</strong>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <div style="text-align: right; margin-top: 1rem;">
+                                        <strong>Subtotal: $${detalle.costo.toLocaleString()}</strong>
+                                    </div>
+                                </div>
+                            `).join('')}
+                            
+                            <div class="calculation-flow">
+                                <div class="calculation-section addition">
+                                    <h4>📊 Estructura de Cálculo</h4>
+                                    <div class="calculation-item">
+                                        <span><span class="step-number">1</span>Subtotal (Costo de Operación)</span>
+                                        <span>$${resultado.subtotal.toLocaleString()}</span>
+                                    </div>
+                                    <div class="calculation-item">
+                                        <span><span class="step-number">2</span>+ Factor Profit (${this.configuracion.factor_profit_porcentaje}%)</span>
+                                        <span>+$${resultado.factorProfit.toLocaleString()}</span>
+                                    </div>
+                                    <div class="calculation-item">
+                                        <span><span class="step-number">3</span>+ Factor Administrativo (${this.configuracion.margen_administrativo_tipo === 'porcentaje' ? this.configuracion.margen_administrativo_porcentaje + '%' : 'Fijo'})</span>
+                                        <span>+$${resultado.factorAdministrativo.toLocaleString()}</span>
+                                    </div>
+                                    <div class="calculation-item">
+                                        <span><span class="step-number">4</span>+ Fee Referenciación (${this.configuracion.fee_tipo === 'porcentaje' ? this.configuracion.fee_porcentaje + '%' : 'Fijo'})</span>
+                                        <span>+$${resultado.feeReferenciacion.toLocaleString()}</span>
+                                    </div>
+                                    <div class="calculation-item">
+                                        <span><span class="step-number">5</span>+ CAC (${this.configuracion.cac_tipo === 'porcentaje' ? this.configuracion.cac_porcentaje + '%' : 'Fijo'})</span>
+                                        <span>+$${resultado.cac.toLocaleString()}</span>
+                                    </div>
+                                    <div class="calculation-item highlight">
+                                        <span><strong>TOTAL SIN IVA</strong></span>
+                                        <span><strong>$${resultado.totalSinIVA.toLocaleString()}</strong></span>
+                                    </div>
+                                    <div class="calculation-item">
+                                        <span><span class="step-number">6</span>+ IVA (${this.configuracion.iva_porcentaje}%)</span>
+                                        <span>+$${resultado.iva.toLocaleString()}</span>
+                                    </div>
+                                    <div class="calculation-item">
+                                        <span><strong>TOTAL PARA EL CLIENTE</strong></span>
+                                        <span><strong>$${resultado.totalCliente.toLocaleString()}</strong></span>
+                                    </div>
+                                </div>
+
+                                <div class="calculation-section analysis">
+                                    <h4>🔍 Análisis de Utilidades</h4>
+                                    <div class="calculation-item">
+                                        <span>Total Cliente</span>
+                                        <span>$${resultado.totalCliente.toLocaleString()}</span>
+                                    </div>
+                                    <div class="calculation-item">
+                                        <span>- IVA</span>
+                                        <span>-$${resultado.iva.toLocaleString()}</span>
+                                    </div>
+                                    <div class="calculation-item">
+                                        <span>- Retención en la Fuente (${this.configuracion.retencion_fuente_porcentaje}%)</span>
+                                        <span>-$${resultado.retencionFuente.toLocaleString()}</span>
+                                    </div>
+                                    <div class="calculation-item">
+                                        <span>- Tributación Total (${this.configuracion.impuesto_renta_porcentaje}%)</span>
+                                        <span>-$${resultado.tributacionTotal.toLocaleString()}</span>
+                                    </div>
+                                    <div class="calculation-item subtotal">
+                                        <span>Después de Tributación</span>
+                                        <span>$${resultado.despuesTributacion.toLocaleString()}</span>
+                                    </div>
+                                    <div class="calculation-item">
+                                        <span>- Costos Fijos (Subtotal)</span>
+                                        <span>-$${resultado.costosFijos.toLocaleString()}</span>
+                                    </div>
+                                    <div class="calculation-item">
+                                        <span><strong>= UTILIDAD BASE</strong></span>
+                                        <span><strong>$${resultado.utilidadBase.toLocaleString()}</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="utilidades-breakdown">
+                                <div class="utilidad-card ${resultado.utilidadBase >= 0 ? '' : 'negative'}">
+                                    <h4>💼 Utilidad Base</h4>
+                                    <div class="utilidad-value ${resultado.utilidadBase >= 0 ? '' : 'negative'}">$${resultado.utilidadBase.toLocaleString()}</div>
+                                    <small>Después de tributación menos costos fijos</small>
+                                </div>
+                                <div class="utilidad-card ${resultado.utilidadAdministrativa >= 0 ? '' : 'negative'}">
+                                    <h4>🏢 Utilidad Administrativa</h4>
+                                    <div class="utilidad-value ${resultado.utilidadAdministrativa >= 0 ? '' : 'negative'}">$${resultado.utilidadAdministrativa.toLocaleString()}</div>
+                                    <small>Utilidad Base - Factor Administrativo</small>
+                                </div>
+                                <div class="utilidad-card ${resultado.utilidadNeta >= 0 ? '' : 'negative'}">
+                                    <h4>💚 Utilidad Neta</h4>
+                                    <div class="utilidad-value ${resultado.utilidadNeta >= 0 ? '' : 'negative'}">$${resultado.utilidadNeta.toLocaleString()}</div>
+                                    <small>Utilidad Administrativa - (CAC + Fee)</small>
+                                </div>
+                                <div class="utilidad-card warning">
+                                    <h4>📈 Margen Neto</h4>
+                                    <div class="utilidad-value warning">${((resultado.utilidadNeta / resultado.totalCliente) * 100).toFixed(1)}%</div>
+                                    <small>Utilidad Neta / Total Cliente</small>
+                                </div>
+                            </div>
+
+                            ${resultado.utilidadNeta < 0 ? `
+                                <div class="alert alert-danger">
+                                    <strong>⚠️ Advertencia:</strong> La utilidad neta es negativa. 
+                                    Considera ajustar los factores o revisar los precios de los servicios.
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="cotizacion-total">
+                        <h3>💰 Total sin IVA: $${resultado.totalSinIVA.toLocaleString()}</h3>
+                        <h3>💰 Total a Cobrar al Cliente: $${resultado.totalCliente.toLocaleString()}</h3>
+                        <h4 style="color: ${resultado.utilidadNeta >= 0 ? '#10b981' : '#ef4444'};">
+                            ${resultado.utilidadNeta >= 0 ? '💚' : '❌'} Utilidad Neta: $${resultado.utilidadNeta.toLocaleString()}
+                        </h4>
+                        <p>Duración del proyecto: ${resultado.mesesTotales} meses | Vigencia: ${document.getElementById('cotizacion-vigencia').value} días</p>
+                    </div>
+                `;
+            }
+
+            // [Continuamos con el resto de métodos...]
+
+            exportarCotizacionExcel() {
+                // Crear datos para Excel
+                const datosExcel = [];
+                
+                // Encabezados
+                datosExcel.push(['COTIZACIÓN DE SERVICIOS DIGITALES']);
+                datosExcel.push([]);
+                datosExcel.push(['Cliente:', document.getElementById('cliente-nombre').value]);
+                datosExcel.push(['Proyecto:', document.getElementById('proyecto-nombre').value]);
+                datosExcel.push(['Fecha:', new Date().toLocaleDateString()]);
+                datosExcel.push([]);
+                
+                // Servicios
+                datosExcel.push(['SERVICIOS COTIZADOS']);
+                datosExcel.push(['Servicio', 'Cantidad', 'Rol', 'Horas', 'Tarifa/Hora', 'Subtotal']);
+                
+                const serviciosContainer = document.getElementById('servicios-cotizacion');
+                for (let i = 0; i < serviciosContainer.children.length; i++) {
+                    const servicioSelect = document.getElementById(`servicio-select-${i}`);
+                    const cantidadInput = document.getElementById(`cantidad-${i}`);
+                    
+                    if (servicioSelect && servicioSelect.value) {
+                        const servicio = this.serviciosDigitales.find(s => s.id === parseInt(servicioSelect.value));
+                        const cantidad = parseInt(cantidadInput.value) || 1;
+                        
+                        servicio.roles.forEach((rol, rolIndex) => {
+                            const horasInput = document.getElementById(`horas-cot-${i}-${rolIndex}`);
+                            const horas = horasInput ? parseInt(horasInput.value) : rol.horas;
+                            const costoRol = this.costosOperativos.find(c => c.rol === rol.rol);
+                            const tarifa = costoRol ? costoRol.tarifa_cop : 0;
+                            const subtotal = horas * tarifa * cantidad;
+                            
+                            datosExcel.push([
+                                servicio.servicio,
+                                cantidad,
+                                rol.rol,
+                                horas * cantidad,
+                                tarifa,
+                                subtotal
+                            ]);
+                        });
+                    }
+                }
+                
+                this.descargarExcel(datosExcel, `Cotizacion_${document.getElementById('proyecto-nombre').value.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.xls`);
+            }
+
+            descargarExcel(datos, nombreArchivo) {
+                let contenidoExcel = '';
+                
+                datos.forEach(fila => {
+                    contenidoExcel += fila.join('\t') + '\n';
+                });
+                
+                const blob = new Blob([contenidoExcel], { type: 'application/vnd.ms-excel' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = nombreArchivo;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+                
+                this.mostrarMensaje('Archivo Excel descargado exitosamente', 'success');
+            }
+
+            guardarCotizacionBorrador() {
+                const cliente = document.getElementById('cliente-nombre').value.trim();
+                const proyecto = document.getElementById('proyecto-nombre').value.trim();
+                
+                if (!cliente || !proyecto) {
+                    this.mostrarMensaje('Por favor completa los datos básicos', 'error');
+                    return;
+                }
+
+                // Guardar como borrador
+                const borrador = {
+                    id: Date.now(),
+                    fecha: new Date().toISOString(),
+                    cliente,
+                    proyecto,
+                    estado: 'borrador',
+                    servicios: this.obtenerServiciosSeleccionados(),
+                    configuracion: {...this.configuracion}
+                };
+
+                this.historialCotizaciones.push(borrador);
+                this.guardarDatos();
+                this.mostrarMensaje('Cotización guardada como borrador', 'success');
+            }
+
+            obtenerServiciosSeleccionados() {
+                const servicios = [];
+                const serviciosContainer = document.getElementById('servicios-cotizacion');
+                
+                for (let i = 0; i < serviciosContainer.children.length; i++) {
+                    const servicioSelect = document.getElementById(`servicio-select-${i}`);
+                    const cantidadInput = document.getElementById(`cantidad-${i}`);
+                    
+                    if (servicioSelect && servicioSelect.value) {
+                        servicios.push({
+                            servicioId: parseInt(servicioSelect.value),
+                            cantidad: parseInt(cantidadInput.value) || 1
+                        });
+                    }
+                }
+                
+                return servicios;
+            }
+
+            actualizarFecha() {
+                const hoy = new Date();
+                const fechaInput = document.getElementById('cotizacion-fecha');
+                if (fechaInput) {
+                    fechaInput.value = hoy.toISOString().split('T')[0];
+                }
+            }
+
+            actualizarDashboard() {
+                document.getElementById('total-cotizaciones').textContent = this.historialCotizaciones.length;
+                document.getElementById('total-servicios').textContent = this.serviciosDigitales.length;
+                document.getElementById('total-roles').textContent = this.costosOperativos.length;
+                
+                const valorTotal = this.historialCotizaciones
+                    .filter(cot => cot.utilidadNeta)
+                    .reduce((total, cot) => total + (cot.utilidadNeta || 0), 0);
+                
+                document.getElementById('valor-total').textContent = `$${valorTotal.toLocaleString()}`;
+            }
+
+            renderHistorial() {
+                const container = document.getElementById('historial-lista');
+                if (!container) return;
+
+                if (this.historialCotizaciones.length === 0) {
+                    container.innerHTML = '<div class="alert alert-info">No hay cotizaciones en el historial.</div>';
+                    return;
+                }
+
+                container.innerHTML = this.historialCotizaciones
+                    .sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
+                    .map((cotizacion, index) => `
+                        <div class="card" style="margin-bottom: 1rem;">
+                            <div class="card-body">
+                                <div class="form-row">
+                                    <div>
+                                        <h4>${cotizacion.proyecto}</h4>
+                                        <p><strong>Cliente:</strong> ${cotizacion.cliente}</p>
+                                        <p><strong>Fecha:</strong> ${new Date(cotizacion.fecha).toLocaleDateString()}</p>
+                                        ${cotizacion.mesesTotales ? `<p><strong>Duración:</strong> ${cotizacion.mesesTotales} meses</p>` : ''}
+                                        ${cotizacion.estado ? `<span class="seniority-badge ${cotizacion.estado}">${cotizacion.estado}</span>` : ''}
+                                    </div>
+                                    <div style="text-align: right;">
+                                        ${cotizacion.utilidadNeta !== undefined ? `<h3 style="color: ${cotizacion.utilidadNeta >= 0 ? 'var(--color-success)' : 'var(--color-danger)'};">$${cotizacion.utilidadNeta.toLocaleString()}</h3>` : '<h3>Borrador</h3>'}
+                                        ${cotizacion.totalSinIVA ? `<p><strong>Total sin IVA:</strong> $${cotizacion.totalSinIVA.toLocaleString()}</p>` : ''}
+                                        <p>${cotizacion.detalles?.length || 0} servicio(s)</p>
+                                        <div style="margin-top: 1rem;">
+                                            <button onclick="sistema.verDetalleCotizacion(${index})" class="btn btn-info btn-sm">
+                                                👁️ Ver Detalles
+                                            </button>
+                                            <button onclick="sistema.eliminarCotizacion(${index})" class="btn btn-danger btn-sm">
+                                                🗑️ Eliminar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+            }
+
+            // MÉTODO ACTUALIZADO PARA MOSTRAR SOLO NOMBRES DE SERVICIOS Y CONFIGURACIÓN FINANCIERA
+            verDetalleCotizacion(index) {
+                const cotizacion = this.historialCotizaciones[index];
+                const modal = document.getElementById('modal-detalle');
+                const contenido = document.getElementById('detalle-contenido');
+                
+                let detalleHtml = `
+                    <h4>📋 ${cotizacion.proyecto}</h4>
+                    <p><strong>Cliente:</strong> ${cotizacion.cliente}</p>
+                    <p><strong>Fecha:</strong> ${new Date(cotizacion.fecha).toLocaleDateString()}</p>
+                `;
+                
+                if (cotizacion.detalles && cotizacion.detalles.length > 0) {
+                    detalleHtml += `
+                        <h5>Servicios:</h5>
+                        <ul>
+                            ${cotizacion.detalles.map(detalle => `
+                                <li><strong>${detalle.servicio}</strong> ${detalle.cantidad > 1 ? `(x${detalle.cantidad})` : ''}</li>
+                            `).join('')}
+                        </ul>
+                    `;
+                    
+                    if (cotizacion.utilidadNeta !== undefined) {
+                        detalleHtml += `
+                            <div class="alert ${cotizacion.utilidadNeta >= 0 ? 'alert-success' : 'alert-danger'}">
+                                <strong>💰 Total Cotizado:</strong> $${(cotizacion.totalCliente || 0).toLocaleString()}<br>
+                                ${cotizacion.totalSinIVA ? `<strong>💰 Total sin IVA:</strong> $${cotizacion.totalSinIVA.toLocaleString()}<br>` : ''}
+                                <strong>${cotizacion.utilidadNeta >= 0 ? '💚' : '❌'} Utilidad Neta:</strong> $${cotizacion.utilidadNeta.toLocaleString()}
+                            </div>
+                        `;
+                    }
+
+                    // NUEVA SECCIÓN: Configuración Financiera
+                    if (cotizacion.configuracion) {
+                        detalleHtml += `
+                            <h5>⚙️ Configuración Financiera:</h5>
+                            <div class="config-section">
+                                <div class="config-item">
+                                    <span>Factor Profit:</span>
+                                    <span>${cotizacion.configuracion.factor_profit_porcentaje}%</span>
+                                </div>
+                                <div class="config-item">
+                                    <span>Factor Administrativo:</span>
+                                    <span>${cotizacion.configuracion.margen_administrativo_tipo === 'porcentaje' ? 
+                                        cotizacion.configuracion.margen_administrativo_porcentaje + '%' : 
+                                        '$' + cotizacion.configuracion.margen_administrativo_valor.toLocaleString()}</span>
+                                </div>
+                                <div class="config-item">
+                                    <span>CAC:</span>
+                                    <span>${cotizacion.configuracion.cac_tipo === 'porcentaje' ? 
+                                        cotizacion.configuracion.cac_porcentaje + '%' : 
+                                        '$' + cotizacion.configuracion.cac_valor.toLocaleString()}</span>
+                                </div>
+                                <div class="config-item">
+                                    <span>Fee Referenciación:</span>
+                                    <span>${cotizacion.configuracion.fee_tipo === 'porcentaje' ? 
+                                        cotizacion.configuracion.fee_porcentaje + '%' : 
+                                        '$' + cotizacion.configuracion.fee_valor.toLocaleString()}</span>
+                                </div>
+                                <div class="config-item">
+                                    <span>IVA:</span>
+                                    <span>${cotizacion.configuracion.iva_porcentaje}%</span>
+                                </div>
+                                <div class="config-item">
+                                    <span>Retención en la Fuente:</span>
+                                    <span>${cotizacion.configuracion.retencion_fuente_porcentaje}%</span>
+                                </div>
+                                <div class="config-item">
+                                    <span>Impuesto de Renta:</span>
+                                    <span>${cotizacion.configuracion.impuesto_renta_porcentaje}%</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                } else {
+                    detalleHtml += '<p>Esta cotización es un borrador sin servicios definidos.</p>';
+                }
+                
+                contenido.innerHTML = detalleHtml;
+                modal.style.display = 'flex';
+            }
+
+            cerrarModalDetalle() {
+                document.getElementById('modal-detalle').style.display = 'none';
+            }
+
+            eliminarCotizacion(index) {
+                if (confirm('¿Estás seguro de eliminar esta cotización?')) {
+                    this.historialCotizaciones.splice(index, 1);
+                    this.renderHistorial();
+                    this.actualizarDashboard();
+                    this.guardarDatos();
+                    this.mostrarMensaje('Cotización eliminada', 'success');
+                }
+            }
+
+            exportarHistorialExcel() {
+                if (this.historialCotizaciones.length === 0) {
+                    this.mostrarMensaje('No hay cotizaciones para exportar', 'error');
+                    return;
+                }
+
+                const datosExcel = [];
+                datosExcel.push(['HISTORIAL DE COTIZACIONES']);
+                datosExcel.push([]);
+                datosExcel.push(['Proyecto', 'Cliente', 'Fecha', 'Duración (meses)', 'Total sin IVA', 'Total Cotizado', 'Utilidad Neta', 'Estado']);
+                
+                this.historialCotizaciones.forEach(cot => {
+                    datosExcel.push([
+                        cot.proyecto,
+                        cot.cliente,
+                        new Date(cot.fecha).toLocaleDateString(),
+                        cot.mesesTotales || '-',
+                        cot.totalSinIVA || '-',
+                        cot.totalCliente || '-',
+                        cot.utilidadNeta || '-',
+                        cot.estado || 'Completada'
+                    ]);
+                });
+                
+                this.descargarExcel(datosExcel, `Historial_Cotizaciones_${new Date().toISOString().split('T')[0]}.xls`);
+            }
+
+            limpiarHistorial() {
+                if (confirm('¿Estás seguro de limpiar todo el historial? Esta acción no se puede deshacer.')) {
+                    this.historialCotizaciones = [];
+                    this.guardarDatos();
+                    this.renderHistorial();
+                    this.actualizarDashboard();
+                    this.mostrarMensaje('Historial limpiado', 'success');
+                }
+            }
+        }
+
+        // Inicializar el sistema
+        const sistema = new SistemaCotizaciones();
+    </script>
+</body>
+</html>
